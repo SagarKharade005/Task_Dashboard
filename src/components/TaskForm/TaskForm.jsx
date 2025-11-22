@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from "react";
 import "./TaskForm.css";
 
-const TaskForm = ({ task, onSubmit, onCancel }) => {
+const TaskForm = ({ task, onSubmit, onCancel, availableAssignees = [] }) => {
   const [formData, setFormData] = useState({
     title: "",
     description: "",
@@ -10,6 +10,10 @@ const TaskForm = ({ task, onSubmit, onCancel }) => {
     dueDate: "",
     status: "todo",
   });
+
+  const [assigneeSearch, setAssigneeSearch] = useState("");
+  const [showAssigneeDropdown, setShowAssigneeDropdown] = useState(false);
+  const [filteredAssignees, setFilteredAssignees] = useState([]);
 
   useEffect(() => {
     if (task) {
@@ -21,8 +25,21 @@ const TaskForm = ({ task, onSubmit, onCancel }) => {
         dueDate: task.dueDate || "",
         status: task.status || "todo",
       });
+      setAssigneeSearch(task.assignee || "");
     }
   }, [task]);
+
+  useEffect(() => {
+    // Filter assignees based on search input
+    if (assigneeSearch) {
+      const filtered = availableAssignees.filter((assignee) =>
+        assignee.toLowerCase().includes(assigneeSearch.toLowerCase())
+      );
+      setFilteredAssignees(filtered);
+    } else {
+      setFilteredAssignees(availableAssignees);
+    }
+  }, [assigneeSearch, availableAssignees]);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -30,6 +47,36 @@ const TaskForm = ({ task, onSubmit, onCancel }) => {
       ...prev,
       [name]: value,
     }));
+  };
+
+  const handleAssigneeChange = (e) => {
+    const value = e.target.value;
+    setAssigneeSearch(value);
+    setFormData((prev) => ({
+      ...prev,
+      assignee: value,
+    }));
+    setShowAssigneeDropdown(true);
+  };
+
+  const handleAssigneeSelect = (assignee) => {
+    setAssigneeSearch(assignee);
+    setFormData((prev) => ({
+      ...prev,
+      assignee: assignee,
+    }));
+    setShowAssigneeDropdown(false);
+  };
+
+  const handleAssigneeFocus = () => {
+    setShowAssigneeDropdown(true);
+  };
+
+  const handleAssigneeBlur = () => {
+    // Delay hiding to allow for clicking on dropdown items
+    setTimeout(() => {
+      setShowAssigneeDropdown(false);
+    }, 200);
   };
 
   const handleSubmit = (e) => {
@@ -97,13 +144,32 @@ const TaskForm = ({ task, onSubmit, onCancel }) => {
       <div className="form-row">
         <div className="form-group">
           <label htmlFor="assignee">Assignee</label>
-          <input
-            type="text"
-            id="assignee"
-            name="assignee"
-            value={formData.assignee}
-            onChange={handleChange}
-          />
+          <div className="assignee-autocomplete">
+            <input
+              type="text"
+              id="assignee"
+              name="assignee"
+              value={assigneeSearch}
+              onChange={handleAssigneeChange}
+              onFocus={handleAssigneeFocus}
+              onBlur={handleAssigneeBlur}
+              placeholder="Type to search assignees..."
+              autoComplete="off"
+            />
+            {showAssigneeDropdown && filteredAssignees.length > 0 && (
+              <div className="assignee-dropdown">
+                {filteredAssignees.map((assignee) => (
+                  <div
+                    key={assignee}
+                    className="assignee-option"
+                    onClick={() => handleAssigneeSelect(assignee)}
+                  >
+                    {assignee}
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
         </div>
 
         <div className="form-group">

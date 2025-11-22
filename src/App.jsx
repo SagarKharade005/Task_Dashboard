@@ -142,6 +142,7 @@ function App() {
           task={editingTask}
           onSubmit={handleSubmitTask}
           onCancel={handleCloseModal}
+          availableAssignees={getUniqueAssignees()}
         />
       </Modal>
     </div>
