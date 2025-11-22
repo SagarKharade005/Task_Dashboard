@@ -20,6 +20,7 @@ function App() {
     updateFilter,
     getTasksByStatus,
     getTaskStats,
+    getUniqueAssignees,
   } = useTasks();
 
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -111,6 +112,7 @@ function App() {
               <FilterBar
                 filters={filters}
                 onFilterChange={handleFilterChange}
+                availableAssignees={getUniqueAssignees()}
               />
             </div>
           </div>

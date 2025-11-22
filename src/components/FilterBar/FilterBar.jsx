@@ -1,7 +1,7 @@
 import React from "react";
 import "./FilterBar.css";
 
-const FilterBar = ({ filters, onFilterChange }) => {
+const FilterBar = ({ filters, onFilterChange, availableAssignees = [] }) => {
   const handlePriorityChange = (e) => {
     onFilterChange("priority", e.target.value);
   };
@@ -41,13 +41,18 @@ const FilterBar = ({ filters, onFilterChange }) => {
 
         <div className="filter-group">
           <label htmlFor="assignee-filter">Assignee</label>
-          <input
-            type="text"
+          <select
             id="assignee-filter"
-            placeholder="Filter by assignee"
             value={filters.assignee}
             onChange={handleAssigneeChange}
-          />
+          >
+            <option value="">All Assignees</option>
+            {availableAssignees.map((assignee) => (
+              <option key={assignee} value={assignee}>
+                {assignee}
+              </option>
+            ))}
+          </select>
         </div>
 
         <div className="filter-group">

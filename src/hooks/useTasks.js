@@ -91,6 +91,12 @@ export const useTasks = () => {
     };
   };
 
+  // Get unique assignees for filter dropdown
+  const getUniqueAssignees = () => {
+    const assignees = tasks.map((task) => task.assignee).filter(Boolean);
+    return [...new Set(assignees)].sort();
+  };
+
   return {
     tasks: getFilteredTasks(),
     filters,
@@ -104,5 +110,6 @@ export const useTasks = () => {
     updateSort,
     getTasksByStatus,
     getTaskStats,
+    getUniqueAssignees,
   };
 };
