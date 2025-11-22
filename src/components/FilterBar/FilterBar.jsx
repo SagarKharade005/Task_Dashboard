@@ -1,7 +1,10 @@
 import React from "react";
+import { useTaskContext } from "../../contexts/TaskContext.jsx";
 import "./FilterBar.css";
 
-const FilterBar = ({ filters, onFilterChange, availableAssignees = [] }) => {
+const FilterBar = ({ onFilterChange }) => {
+  const { filters, getUniqueAssignees } = useTaskContext();
+
   const handlePriorityChange = (e) => {
     onFilterChange("priority", e.target.value);
   };
@@ -19,6 +22,8 @@ const FilterBar = ({ filters, onFilterChange, availableAssignees = [] }) => {
     onFilterChange("assignee", "");
     onFilterChange("status", "");
   };
+
+  const availableAssignees = getUniqueAssignees();
 
   return (
     <div className="filter-bar">

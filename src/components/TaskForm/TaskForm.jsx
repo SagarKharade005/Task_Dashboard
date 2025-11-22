@@ -1,33 +1,51 @@
 import React, { useState, useEffect } from "react";
+import { useTaskContext } from "../../contexts/TaskContext.jsx";
+import { useForm } from "../../hooks/customHooks";
 import "./TaskForm.css";
 
-const TaskForm = ({ task, onSubmit, onCancel, availableAssignees = [] }) => {
-  const [formData, setFormData] = useState({
+const TaskForm = ({ task, onSubmit, onCancel }) => {
+  const { getUniqueAssignees } = useTaskContext();
+
+  const initialFormData = {
     title: "",
     description: "",
     priority: "medium",
     assignee: "",
     dueDate: "",
     status: "todo",
-  });
+  };
+
+  const validationRules = {
+    title: (value) => (!value?.trim() ? "Title is required" : null),
+    assignee: (value) => (!value?.trim() ? "Assignee is required" : null),
+  };
+
+  const { values, errors, handleChange, validateAll, reset } = useForm(
+    initialFormData,
+    validationRules
+  );
 
   const [assigneeSearch, setAssigneeSearch] = useState("");
   const [showAssigneeDropdown, setShowAssigneeDropdown] = useState(false);
   const [filteredAssignees, setFilteredAssignees] = useState([]);
 
+  const availableAssignees = getUniqueAssignees();
+
   useEffect(() => {
     if (task) {
-      setFormData({
-        title: task.title || "",
-        description: task.description || "",
-        priority: task.priority || "medium",
-        assignee: task.assignee || "",
-        dueDate: task.dueDate || "",
-        status: task.status || "todo",
+      // When editing a task, populate the form
+      Object.keys(initialFormData).forEach((key) => {
+        if (task[key] !== undefined) {
+          handleChange(key, task[key]);
+        }
       });
       setAssigneeSearch(task.assignee || "");
+    } else {
+      // When creating new task, reset form
+      reset();
+      setAssigneeSearch("");
     }
-  }, [task]);
+  }, [task, reset]);
 
   useEffect(() => {
     // Filter assignees based on search input
@@ -41,30 +59,21 @@ const TaskForm = ({ task, onSubmit, onCancel, availableAssignees = [] }) => {
     }
   }, [assigneeSearch, availableAssignees]);
 
-  const handleChange = (e) => {
+  const handleFormChange = (e) => {
     const { name, value } = e.target;
-    setFormData((prev) => ({
-      ...prev,
-      [name]: value,
-    }));
+    handleChange(name, value);
   };
 
   const handleAssigneeChange = (e) => {
     const value = e.target.value;
     setAssigneeSearch(value);
-    setFormData((prev) => ({
-      ...prev,
-      assignee: value,
-    }));
+    handleChange("assignee", value);
     setShowAssigneeDropdown(true);
   };
 
   const handleAssigneeSelect = (assignee) => {
     setAssigneeSearch(assignee);
-    setFormData((prev) => ({
-      ...prev,
-      assignee: assignee,
-    }));
+    handleChange("assignee", assignee);
     setShowAssigneeDropdown(false);
   };
 
@@ -81,7 +90,9 @@ const TaskForm = ({ task, onSubmit, onCancel, availableAssignees = [] }) => {
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    onSubmit(formData);
+    if (validateAll()) {
+      onSubmit(values);
+    }
   };
 
   return (
@@ -94,10 +105,11 @@ const TaskForm = ({ task, onSubmit, onCancel, availableAssignees = [] }) => {
           type="text"
           id="title"
           name="title"
-          value={formData.title}
-          onChange={handleChange}
+          value={values.title}
+          onChange={handleFormChange}
           required
         />
+        {errors.title && <span className="error-message">{errors.title}</span>}
       </div>
 
       <div className="form-group">
@@ -105,8 +117,8 @@ const TaskForm = ({ task, onSubmit, onCancel, availableAssignees = [] }) => {
         <textarea
           id="description"
           name="description"
-          value={formData.description}
-          onChange={handleChange}
+          value={values.description}
+          onChange={handleFormChange}
           rows="3"
         />
       </div>
@@ -117,8 +129,8 @@ const TaskForm = ({ task, onSubmit, onCancel, availableAssignees = [] }) => {
           <select
             id="priority"
             name="priority"
-            value={formData.priority}
-            onChange={handleChange}
+            value={values.priority}
+            onChange={handleFormChange}
           >
             <option value="low">Low</option>
             <option value="medium">Medium</option>
@@ -131,8 +143,8 @@ const TaskForm = ({ task, onSubmit, onCancel, availableAssignees = [] }) => {
           <select
             id="status"
             name="status"
-            value={formData.status}
-            onChange={handleChange}
+            value={values.status}
+            onChange={handleFormChange}
           >
             <option value="todo">To Do</option>
             <option value="inprogress">In Progress</option>
@@ -156,6 +168,9 @@ const TaskForm = ({ task, onSubmit, onCancel, availableAssignees = [] }) => {
               placeholder="Type to search assignees..."
               autoComplete="off"
             />
+            {errors.assignee && (
+              <span className="error-message">{errors.assignee}</span>
+            )}
             {showAssigneeDropdown && filteredAssignees.length > 0 && (
               <div className="assignee-dropdown">
                 {filteredAssignees.map((assignee) => (
@@ -178,8 +193,8 @@ const TaskForm = ({ task, onSubmit, onCancel, availableAssignees = [] }) => {
             type="date"
             id="dueDate"
             name="dueDate"
-            value={formData.dueDate}
-            onChange={handleChange}
+            value={values.dueDate}
+            onChange={handleFormChange}
           />
         </div>
       </div>
