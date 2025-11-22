@@ -1,0 +1,91 @@
+/* Task Column Styles */
+.task-column {
+  background: white;
+  border-radius: 12px;
+  padding: 1.5rem;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  min-height: 500px;
+  transition: all 0.2s ease;
+}
+
+.task-column.drag-over {
+  background-color: #f8f9fa;
+  border: 2px dashed #3498db;
+}
+
+.column-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1.5rem;
+  padding-bottom: 1rem;
+  border-bottom: 2px solid #e1e8ed;
+}
+
+.column-header h2 {
+  margin: 0;
+  font-size: 1.5rem;
+  color: #2c3e50;
+}
+
+.task-count {
+  background: #ecf0f1;
+  color: #7f8c8d;
+  padding: 4px 12px;
+  border-radius: 20px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.tasks-container {
+  min-height: 400px;
+}
+
+/* Status-specific styling */
+.task-column.todo .column-header {
+  border-bottom-color: #95a5a6;
+}
+
+.task-column.todo .task-count {
+  background: #ecf0f1;
+  color: #95a5a6;
+}
+
+.task-column.inprogress .column-header {
+  border-bottom-color: #3498db;
+}
+
+.task-column.inprogress .task-count {
+  background: #ebf3fd;
+  color: #3498db;
+}
+
+.task-column.done .column-header {
+  border-bottom-color: #27ae60;
+}
+
+.task-column.done .task-count {
+  background: #eafaf1;
+  color: #27ae60;
+}
+
+.empty-column {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 3rem 1rem;
+  color: #bdc3c7;
+  text-align: center;
+}
+
+.empty-column-icon {
+  font-size: 3rem;
+  margin-bottom: 1rem;
+  opacity: 0.5;
+}
+
+.empty-column-text {
+  font-size: 1rem;
+  font-weight: 500;
+}
