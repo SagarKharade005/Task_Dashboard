@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 
 // Custom hook for managing modal state
 export const useModal = (initialState = false) => {
@@ -34,20 +34,23 @@ export const useForm = (initialValues, validationRules = {}) => {
   const [errors, setErrors] = useState({});
   const [touched, setTouched] = useState({});
 
-  const handleChange = (name, value) => {
+  const handleChange = useCallback((name, value) => {
     setValues((prev) => ({
       ...prev,
       [name]: value,
     }));
 
-    // Clear error when user starts typing
-    if (errors[name]) {
-      setErrors((prev) => ({
-        ...prev,
-        [name]: "",
-      }));
-    }
-  };
+    // Clear error when user starts typing - use functional update to avoid dependency
+    setErrors((prev) => {
+      if (prev[name]) {
+        return {
+          ...prev,
+          [name]: "",
+        };
+      }
+      return prev;
+    });
+  }, []); // No dependencies needed now
 
   const handleBlur = (name) => {
     setTouched((prev) => ({
@@ -90,11 +93,14 @@ export const useForm = (initialValues, validationRules = {}) => {
     return isValid;
   };
 
-  const reset = () => {
-    setValues(initialValues);
-    setErrors({});
-    setTouched({});
-  };
+  const reset = useCallback(
+    (newValues = null) => {
+      setValues(newValues || initialValues);
+      setErrors({});
+      setTouched({});
+    },
+    [initialValues]
+  );
 
   return {
     values,

@@ -1,29 +1,35 @@
-import React from "react";
+import React, { useMemo } from "react";
 import { useTaskContext } from "../../contexts/TaskContext.jsx";
 import "./FilterBar.css";
 
-const FilterBar = ({ onFilterChange }) => {
-  const { filters, getUniqueAssignees } = useTaskContext();
+const FilterBar = () => {
+  const { filters, getUniqueAssignees, updateFilter } = useTaskContext();
 
   const handlePriorityChange = (e) => {
-    onFilterChange("priority", e.target.value);
+    const value = e.target.value;
+    updateFilter("priority", value);
   };
 
   const handleAssigneeChange = (e) => {
-    onFilterChange("assignee", e.target.value);
+    const value = e.target.value;
+    updateFilter("assignee", value);
   };
 
   const handleStatusChange = (e) => {
-    onFilterChange("status", e.target.value);
+    const value = e.target.value;
+    updateFilter("status", value);
   };
 
   const clearFilters = () => {
-    onFilterChange("priority", "");
-    onFilterChange("assignee", "");
-    onFilterChange("status", "");
+    updateFilter("priority", "");
+    updateFilter("assignee", "");
+    updateFilter("status", "");
   };
 
-  const availableAssignees = getUniqueAssignees();
+  const availableAssignees = useMemo(
+    () => getUniqueAssignees(),
+    [getUniqueAssignees]
+  );
 
   return (
     <div className="filter-bar">
@@ -34,7 +40,7 @@ const FilterBar = ({ onFilterChange }) => {
           <label htmlFor="priority-filter">Priority</label>
           <select
             id="priority-filter"
-            value={filters.priority}
+            value={filters.priority || ""}
             onChange={handlePriorityChange}
           >
             <option value="">All Priorities</option>
@@ -48,7 +54,7 @@ const FilterBar = ({ onFilterChange }) => {
           <label htmlFor="assignee-filter">Assignee</label>
           <select
             id="assignee-filter"
-            value={filters.assignee}
+            value={filters.assignee || ""}
             onChange={handleAssigneeChange}
           >
             <option value="">All Assignees</option>
@@ -64,7 +70,7 @@ const FilterBar = ({ onFilterChange }) => {
           <label htmlFor="status-filter">Status</label>
           <select
             id="status-filter"
-            value={filters.status}
+            value={filters.status || ""}
             onChange={handleStatusChange}
           >
             <option value="">All Statuses</option>

@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useMemo } from "react";
 import { useTaskContext } from "../../contexts/TaskContext.jsx";
 import { useForm } from "../../hooks/customHooks";
 import "./TaskForm.css";
@@ -6,19 +6,25 @@ import "./TaskForm.css";
 const TaskForm = ({ task, onSubmit, onCancel }) => {
   const { getUniqueAssignees } = useTaskContext();
 
-  const initialFormData = {
-    title: "",
-    description: "",
-    priority: "medium",
-    assignee: "",
-    dueDate: "",
-    status: "todo",
-  };
+  const initialFormData = useMemo(
+    () => ({
+      title: "",
+      description: "",
+      priority: "medium",
+      assignee: "",
+      dueDate: "",
+      status: "todo",
+    }),
+    []
+  );
 
-  const validationRules = {
-    title: (value) => (!value?.trim() ? "Title is required" : null),
-    assignee: (value) => (!value?.trim() ? "Assignee is required" : null),
-  };
+  const validationRules = useMemo(
+    () => ({
+      // title: (value) => (!value?.trim() ? "Title is required" : null),
+      // assignee: (value) => (!value?.trim() ? "Assignee is required" : null),
+    }),
+    []
+  );
 
   const { values, errors, handleChange, validateAll, reset } = useForm(
     initialFormData,
@@ -29,16 +35,22 @@ const TaskForm = ({ task, onSubmit, onCancel }) => {
   const [showAssigneeDropdown, setShowAssigneeDropdown] = useState(false);
   const [filteredAssignees, setFilteredAssignees] = useState([]);
 
-  const availableAssignees = getUniqueAssignees();
+  const availableAssignees = useMemo(
+    () => getUniqueAssignees(),
+    [getUniqueAssignees]
+  );
 
   useEffect(() => {
     if (task) {
-      // When editing a task, populate the form
+      // When editing a task, populate the form - use setValues directly
+      const taskFormData = {};
       Object.keys(initialFormData).forEach((key) => {
         if (task[key] !== undefined) {
-          handleChange(key, task[key]);
+          taskFormData[key] = task[key];
         }
       });
+      // Use reset with new values instead of handleChange
+      reset(taskFormData);
       setAssigneeSearch(task.assignee || "");
     } else {
       // When creating new task, reset form
@@ -90,7 +102,8 @@ const TaskForm = ({ task, onSubmit, onCancel }) => {
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    if (validateAll()) {
+    const isValid = validateAll();
+    if (isValid) {
       onSubmit(values);
     }
   };

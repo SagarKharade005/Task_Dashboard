@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useCallback, useMemo } from "react";
 import { useTaskContext } from "../contexts/TaskContext.jsx";
 import { useModal } from "../hooks/customHooks";
 import TaskColumn from "./TaskColumn/TaskColumn";
@@ -46,15 +46,30 @@ const TaskDashboard = () => {
     }
   };
 
-  const handleSearch = (searchTerm) => {
-    updateFilter("search", searchTerm);
-  };
+  const handleSearch = useCallback(
+    (searchTerm) => {
+      updateFilter("search", searchTerm);
+    },
+    [updateFilter]
+  );
 
-  const handleFilterChange = (filterType, value) => {
-    updateFilter(filterType, value);
-  };
+  const handleFilterChange = useCallback(
+    (filterType, value) => {
+      updateFilter(filterType, value);
+    },
+    [updateFilter]
+  );
 
-  const stats = getTaskStats();
+  const stats = useMemo(() => getTaskStats(), [getTaskStats]);
+
+  // Memoize tasks for each status to prevent unnecessary re-renders
+  const tasksByStatus = useMemo(() => {
+    const result = {};
+    Object.values(TASK_STATUSES).forEach((status) => {
+      result[status] = getTasksByStatus(status);
+    });
+    return result;
+  }, [getTasksByStatus]);
 
   return (
     <div className="task-dashboard">
@@ -98,7 +113,7 @@ const TaskDashboard = () => {
                 onSearch={handleSearch}
                 placeholder="Search tasks..."
               />
-              <FilterBar onFilterChange={handleFilterChange} />
+              <FilterBar />
             </div>
           </div>
         </div>
@@ -108,7 +123,7 @@ const TaskDashboard = () => {
             <TaskColumn
               key={status}
               title={STATUS_LABELS[status]}
-              tasks={getTasksByStatus(status)}
+              tasks={tasksByStatus[status]}
               status={status}
               onEdit={handleEditTask}
               onDelete={handleDeleteTask}
